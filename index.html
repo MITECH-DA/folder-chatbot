@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>폴더 문서 챗봇</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== 사이드바 ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">◆</span>
+      <div>
+        <div class="brand-title">폴더 문서 챗봇</div>
+        <div class="brand-sub">local-only · browser-based</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <label class="panel-label" for="apiKeyInput">Anthropic API 키</label>
+      <input id="apiKeyInput" type="password" placeholder="sk-ant-..." autocomplete="off">
+      <p class="hint">이 브라우저 탭이 열려있는 동안만 메모리에 보관되고, 탭을 닫으면 사라집니다.</p>
+    </section>
+
+    <section class="panel">
+      <label class="panel-label" for="folderInput">폴더 선택</label>
+      <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+      <button id="pickFolderBtn" class="btn btn-primary" type="button">📁 폴더 선택 &amp; 인덱싱</button>
+      <p class="hint">하위 폴더까지 전부 스캔합니다. 지원 형식: docx · xlsx · pdf · pptx · txt</p>
+      <div id="indexStatus" class="index-status" hidden>
+        <div class="status-row"><span id="statusFolderName">-</span></div>
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="statusDetail" class="status-detail">대기 중</div>
+      </div>
+    </section>
+
+    <section class="panel" id="fileListPanel" hidden>
+      <div class="panel-label-row">
+        <label class="panel-label">인덱싱된 파일</label>
+        <span id="fileCount" class="badge">0</span>
+      </div>
+      <div id="fileList" class="file-list"></div>
+    </section>
+
+    <section class="panel">
+      <details class="advanced">
+        <summary>세부 옵션</summary>
+        <div class="advanced-body">
+          <label class="mini-label" for="topKInput">참고할 파일 수: <span id="topKVal">8</span></label>
+          <input id="topKInput" type="range" min="2" max="20" value="8">
+          <label class="mini-label" for="maxCharsInput">파일당 최대 글자수: <span id="maxCharsVal">3000</span></label>
+          <input id="maxCharsInput" type="range" min="1000" max="8000" step="500" value="3000">
+        </div>
+      </details>
+    </section>
+
+    <button id="clearChatBtn" class="btn btn-ghost" type="button">🗑 대화 초기화</button>
+  </aside>
+
+  <!-- ===== 메인 채팅 영역 ===== -->
+  <main class="main">
+    <div id="chatLog" class="chat-log">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-mark">◆</div>
+        <h1>폴더 안 문서로 답하는 챗봇</h1>
+        <p>왼쪽에서 API 키를 입력하고, 폴더를 선택해 인덱싱하세요.<br>
+        인덱싱이 끝나면 그 폴더 안 문서 내용을 근거로 질문에 답합니다.</p>
+        <p class="empty-note">모든 파일 파싱은 이 브라우저 안에서만 이루어지며,<br>
+        선택한 파일은 서버로 전송되지 않습니다. (질문·답변만 Claude API로 전송됩니다)</p>
+      </div>
+    </div>
+
+    <form id="chatForm" class="chat-input-bar">
+      <input id="chatInput" type="text" placeholder="예: 6월 둘째주 일일업무일지 요약해줘" autocomplete="off">
+      <button type="submit" class="btn btn-primary" id="sendBtn">보내기</button>
+    </form>
+  </main>
+
+</div>
+
+<!-- 문서 파싱 라이브러리 (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>
